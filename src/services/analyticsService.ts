@@ -61,18 +61,19 @@ const unwrap = <T>(response: { data: { data: T } }): T => response.data.data;
 
 export const analyticsService = {
   getChurnSummary: async (): Promise<ChurnSummary> =>
-    unwrap(await api.get(`${BASE_URL}/churn/summary`)),
+    unwrap(await api.get(`${BASE_URL}/churn/summary`, { timeout: 60000 })),
 
   getAtRiskMembers: async (limit = 100, minRisk = 0): Promise<ChurnMemberList> =>
-    unwrap(await api.get(`${BASE_URL}/churn/members`, { params: { limit, minRisk } })),
+    unwrap(await api.get(`${BASE_URL}/churn/members`, { params: { limit, minRisk }, timeout: 60000 })),
 
   getMyMembersAtRisk: async (): Promise<ChurnMemberList> =>
-    unwrap(await api.get(`${BASE_URL}/churn/my-members`)),
+    unwrap(await api.get(`${BASE_URL}/churn/my-members`, { timeout: 60000 })),
 
   getMyRecommendations: async (limit = 3): Promise<RecommendationResult> =>
-    unwrap(await api.get(`${BASE_URL}/recommendations/me`, { params: { limit } })),
+    unwrap(await api.get(`${BASE_URL}/recommendations/me`, { params: { limit }, timeout: 60000 })),
 
-  retrainModel: async () => unwrap(await api.post(`${BASE_URL}/model/retrain`)),
+  retrainModel: async () =>
+    unwrap(await api.post(`${BASE_URL}/model/retrain`, {}, { timeout: 120000 })),
 };
 
 export const errorMessage = (err: unknown, fallback: string): string => {
