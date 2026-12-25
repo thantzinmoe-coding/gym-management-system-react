@@ -30,7 +30,7 @@ VITE_WS_BASE_URL=http://localhost:8080/ws
 
 ## Key features & routes
 
-- **Public pages:** Home (`/`), About Us (`/AboutUs`), Services (`/Services`), Reviews (`/Reviews`), Contact Us (`/ContactUs`), Login (`/login`), Register (`/register`), OTP Verification (`/verify-otp`), Member & Trainer Profile Setup (`/setup/member-profile`, `/setup/trainer-profile`).
+- **Public pages:** Home (`/`), About Us (`/AboutUs`), Services (`/Services`), Reviews (`/Reviews`), Contact Us (`/ContactUs`), Login (`/login`), Register (`/register`), Member & Trainer Profile Setup (`/setup/member-profile`, `/setup/trainer-profile`).
 - **Member portal (`/member/*`):**
   - Dashboard (`/member/dashboard`), Book Packages with AI recommendations (`/member/packages`), Our Trainers (`/member/trainers`), My Attendance (`/member/attendance`), View Equipment (`/member/equipment`), Give Feedback (`/member/feedback`), Manage Profile (`/member/profile`), Notifications (`/member/notifications`).
   - **Chat with Trainers (`/member/chat`):** real-time chat with trainers (`src/pages/member/ChatWithTrainers.tsx`), featuring trainer search by name/email, **All Trainers / My Trainers** filter tabs, `My Trainer` badges for booked packages, online status indicators, unread badges, sound/toast notifications, and `?userId=<trainerId>` deep-linking from **Our Trainers**.

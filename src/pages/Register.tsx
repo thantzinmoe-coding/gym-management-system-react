@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { authService } from '@/services/authService';
 import { checkPasswordStrength } from "@/utils/passwordUtils";
@@ -13,17 +13,14 @@ import { checkPasswordStrength } from "@/utils/passwordUtils";
 export type Role = 'ADMIN' | 'TRAINER' | 'MEMBER';
 
 export default function Register() {
-  const user = authService.getCurrentUser();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<Role>('MEMBER');
   const [showPassword, setShowPassword] = useState(false);
-  const [userId, setUserId] = useState('');
 
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const strength = checkPasswordStrength(password);
 
@@ -57,63 +54,42 @@ export default function Register() {
     }
 
     try {
-      await authService.verifyEmail(email);
-      navigate('/verify-otp', {
-        state: {
-          email,
-          role,
-          password
-        }
+      const trimmedEmail = email.trim();
+      const response = await authService.register({
+        email: trimmedEmail,
+        password,
+        role,
       });
-    } catch (error) {
+
+      const id = response?.data?.currentUser?.id;
+      if (!id) {
+        throw new Error('User ID not found in response');
+      }
+
       toast({
-        title: "OTP sending failed",
-        description: error?.message || "Failed to send OTP. Please try again.",
+        title: "Account created",
+        description: "Please complete your profile to continue.",
+      });
+
+      navigate(`/setup/${role.toLowerCase()}-profile`, {
+        state: {
+          userId: id,
+          email: trimmedEmail,
+          role,
+          password,
+        },
+      });
+    } catch (error: unknown) {
+      const message = (error as { message?: string })?.message || "Failed to register. Please try again.";
+      toast({
+        title: "Registration failed",
+        description: message,
         variant: "destructive",
       });
+      console.error('Registration error:', message);
+    } finally {
       setIsLoading(false);
-      console.error('OTP sending error:', error?.message);
-      return;
     }
-
-    // try {
-    //   const response = await authService.register({
-    //     email: email,
-    //     password: password,
-    //     role: role
-    //   });
-
-    //   const Id = response.data?.currentUser?.id;
-
-    //   console.log(Id);
-
-    //   console.log(response.data);
-
-    //   if (!Id) {
-    //     throw new Error('User ID not found in response');
-    //   }
-
-    //   setUserId(Id);
-
-    //   console.log('Registration successful:', response.data);
-
-    //   navigate('/verify-otp', {
-    //     state: {
-    //       email,
-    //       role,
-    //       userId: Id
-    //     }
-    //   });
-    // } catch (error) {
-    //   toast({
-    //     title: "Registration failed",
-    //     description: error?.message || "Failed to register. Please try again.",
-    //     variant: "destructive",
-    //   });
-    //   setIsLoading(false);
-    //   console.error('Registration error:', error?.message);
-    //   return;
-    // }
   };
 
   return (
@@ -178,8 +154,8 @@ export default function Register() {
                   <SelectValue placeholder="Select your role" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="trainer">Trainer</SelectItem>
-                  <SelectItem value="member">Member</SelectItem>
+                  <SelectItem value="TRAINER">Trainer</SelectItem>
+                  <SelectItem value="MEMBER">Member</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -189,10 +165,10 @@ export default function Register() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processing...
+                  Creating Account...
                 </>
               ) : (
-                "Continue to Verification"
+                "Create Account"
               )}
             </Button>
           </form>

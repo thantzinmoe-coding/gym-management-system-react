@@ -41,46 +41,6 @@ export const authService = {
     }
   },
 
-  //verify email with otp
-  verifyEmail: async (email) => {
-    try {
-      const response = await api.post(`${userUrl}/verifyEmail`, {
-        email: email
-      });
-      return response.data;
-    } catch (error) {
-      console.error('OTP send error:', error);
-      throw error?.response?.data || { message: 'OTP send failed' };
-    }
-  },
-
-
-  verifyAccount: async (data) => {
-    try {
-      const response = await api.post(`${userUrl}/verifyAccount`, {
-        email: data.email,
-        code: data.otp
-      });
-      return true;
-    } catch (error) {
-      console.error('Account verification error:', error);
-      throw error.response?.data || { message: 'Account verification failed' };
-    }
-  },
-
-  //Resend OTP
-  resendOTP: async (email) => {
-    try {
-      const response = await api.post(`${userUrl}/resendCode`, {
-        email: email
-      });
-      return response;
-    } catch (error) {
-      console.error('Resending otp error:', error);
-      throw error.response?.data || { message: 'Failed to send otp' };
-    }
-  },
-
   // Login user
   login: async (email, password) => {
     try {
@@ -89,7 +49,7 @@ export const authService = {
         password: password
       });
 
-      // E-mail verified but the profile setup was never finished: there is no token yet, nothing to store.
+      // Account created, but the profile setup was never finished: there is no token yet, nothing to store.
       if (response && response.data?.data?.profileComplete !== false) {
         // The token lives only in the cookie; a second copy in localStorage was one more place to steal it from.
         localStorage.setItem('user', JSON.stringify({

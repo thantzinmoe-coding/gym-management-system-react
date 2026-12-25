@@ -18,7 +18,6 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 import Login from "./pages/Login";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 const Register = lazy(() => import("./pages/Register"));
-const VerifyOTP = lazy(() => import("./pages/VerifyOTP"));
 const MemberProfileSetup = lazy(() => import("./pages/MemberProfileSetup"));
 const TrainerProfileSetup = lazy(() => import("./pages/TrainerProfileSetup"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -105,7 +104,6 @@ const AppRoutes = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/verify-otp" element={<VerifyOTP />} />
       <Route path="/setup/member-profile" element={<MemberProfileSetup />} />
       <Route path="/setup/trainer-profile" element={<TrainerProfileSetup />} />
       <Route path="/AboutUs" element={<AboutUs />} />

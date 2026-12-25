@@ -29,7 +29,7 @@ const processQueue = (error: Error | null, token: string | null) => {
   failedQueue = [];
 };
 
-// Public auth calls (sign in, register, OTP) must not carry a possibly expired token, and a
+// Public auth calls (sign in, register, password reset) must not carry a possibly expired token, and a
 // 401 from them means "wrong credentials", not "refresh the session".
 // The two profile-setup saves made right after sign-up are public too (POST only: the same detail URL is
 // read and updated with a token later): the person has no session yet, and a leftover token from an
@@ -37,7 +37,7 @@ const processQueue = (error: Error | null, token: string | null) => {
 const isPublicAuthCall = (url?: string, method?: string) => {
   if (!url) return false;
   const path = url.split('?')[0];
-  if (/(auth\/users(\/(login|verifyEmail|verifyAccount|resendCode))?|forgotPassword(\/(verifyCode|reset))?)\/?$/.test(path)) return true;
+  if (/(auth\/users(\/login)?|forgotPassword(\/(verifyCode|reset))?)\/?$/.test(path)) return true;
   return String(method ?? '').toLowerCase() === 'post' && /(auth\/profile\/\d+\/create|auth\/user-detail-info\/\d+)\/?$/.test(path);
 };
 
