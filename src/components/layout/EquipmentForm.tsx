@@ -7,8 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Upload, X } from "lucide-react";
 import { useEquipments, Equipment, EquipmentFormData } from "@/context/EquipmentContext";
 import { useNavigate } from 'react-router-dom'; // Import useNavigate
-import Cookies from "js-cookie";
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl, resolveImageUrl } from '@/lib/imageAuth';
 import { toast } from "sonner";
 
 interface EquipmentFormProps {
@@ -28,25 +27,27 @@ export const EquipmentForm = ({ equipment, onCancel }: EquipmentFormProps) => {
   });
 
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(equipment?.imageUrl || null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadImage = async () => {
-      if (equipment?.imageUrl) {
-        try {
-          const token = Cookies.get("token");
-          const response = await fetch(equipment.imageUrl, imageFetchInit(equipment.imageUrl, token));
-          if (response.ok) {
-            const blob = await response.blob();
-            setPreviewUrl(URL.createObjectURL(blob));
-          }
-        } catch (err) {
-          console.error("Failed to load equipment image:", err);
-        }
-      }
-    };
+    let active = true;
+    const safeUrl = resolveImageUrl(equipment?.imageUrl);
+    if (!safeUrl) {
+      setPreviewUrl(null);
+      return;
+    }
 
-    loadImage();
+    fetchImageBlobUrl(safeUrl).then((resolved) => {
+      if (!active) {
+        if (resolved) URL.revokeObjectURL(resolved);
+        return;
+      }
+      setPreviewUrl(resolved);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [equipment?.imageUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,7 +62,7 @@ export const EquipmentForm = ({ equipment, onCancel }: EquipmentFormProps) => {
   const navigate = useNavigate(); // Initialize useNavigate
 
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string>(equipment?.imageUrl || "");
+  const [imagePreview, setImagePreview] = useState<string>(resolveImageUrl(equipment?.imageUrl) || "");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {

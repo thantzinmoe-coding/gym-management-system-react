@@ -9,10 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Search, User, Activity, Star, CreditCard, Phone, Calendar, Users, MessageCircle } from "lucide-react";
 import { manageUserService, BackendUser } from "@/services/manageUserService";
 import { authService } from "@/services/authService";
-import Cookies from "js-cookie";
 import { CardGridSkeleton } from '@/components/ui/loading';
 import { initials, displayName, matches } from '@/lib/text';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl } from '@/lib/imageAuth';
 
 interface MemberHealth {
   id: number;
@@ -89,22 +88,16 @@ export default function ViewMembers() {
 
   useEffect(() => {
     const loadImages = async () => {
-      const token = Cookies.get('token');// Or however you store your auth token
       const newImages: Record<number, string> = {};
 
-      for (const member of members) {
-        if (member.profilePic) {
-          try {
-            const res = await fetch(member.profilePic, imageFetchInit(member.profilePic, token));
-            if (res.ok) {
-              const blob = await res.blob();
-              newImages[member.id] = URL.createObjectURL(blob);
-            }
-          } catch (err) {
-            console.error("Failed to load profile image for", member.name, err);
+      await Promise.all(
+        members.map(async (member) => {
+          const resolved = await fetchImageBlobUrl(member.profilePic);
+          if (resolved) {
+            newImages[member.id] = resolved;
           }
-        }
-      }
+        })
+      );
       setImages(newImages);
     };
 

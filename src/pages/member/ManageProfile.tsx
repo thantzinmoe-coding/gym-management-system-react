@@ -9,10 +9,9 @@ import { User, Heart } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { userService } from '@/services/userService';
 import { authService } from '@/services/authService';
-import Cookies from 'js-cookie';
 import { PageHeaderSkeleton, FormSkeleton } from '@/components/ui/loading';
 import { initials, displayName, matches } from '@/lib/text';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl } from '@/lib/imageAuth';
 
 export default function ManageProfile() {
   const { toast } = useToast();
@@ -55,11 +54,9 @@ export default function ManageProfile() {
           }));
 
           if (userProfile.profilePic) {
-            const token = Cookies.get('token');
-            const response = await fetch(`${userProfile.profilePic}`, imageFetchInit(`${userProfile.profilePic}`, token));
-            if (response.ok) {
-              const blob = await response.blob();
-              setProfilePhotoUrl(URL.createObjectURL(blob));
+            const resolved = await fetchImageBlobUrl(userProfile.profilePic);
+            if (resolved) {
+              setProfilePhotoUrl(resolved);
             }
           }
         }
@@ -195,7 +192,7 @@ export default function ManageProfile() {
           <CardContent className="space-y-4">
             <div className="flex items-center space-x-4 mb-6">
               <Avatar className="h-20 w-20">
-                <AvatarImage src={profilePhotoUrl || "/placeholder-avatar.jpg"} />
+                <AvatarImage src={profilePhotoUrl || undefined} />
                 <AvatarFallback className="text-lg">
                   {initials(profile.name)}
                 </AvatarFallback>

@@ -15,10 +15,9 @@ import { useToast } from '@/hooks/use-toast';
 // Import TrainerResponseDto and the new method
 import { trainerService, TrainerResponseDto } from '@/services/trainerService';
 import { Mail as MailIcon, Phone as PhoneIcon } from 'lucide-react';
-import Cookies from 'js-cookie';
 import { CardGridSkeleton } from '@/components/ui/loading';
 import { initials, displayName, matches } from '@/lib/text';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl } from '@/lib/imageAuth';
 
 // Define an interface for the trainer data we'll display, including rating
 // This extends the existing TrainerResponseDto to add rating information
@@ -44,23 +43,15 @@ export default function ViewTrainers() {
 
   useEffect(() => {
     const fetchTrainerImages = async () => {
-      const token = Cookies.get('token'); // or Cookies.get("token")
-      if (!token) return;
-
       const newImages: Record<number, string> = {};
-      for (const trainer of trainers) {
-        if (trainer.avatarUrl) {
-          try {
-            const res = await fetch(trainer.avatarUrl, imageFetchInit(trainer.avatarUrl, token));
-            if (res.ok) {
-              const blob = await res.blob();
-              newImages[trainer.id] = URL.createObjectURL(blob);
-            }
-          } catch (err) {
-            console.error(`Failed to load avatar for trainer ${trainer.name}`, err);
+      await Promise.all(
+        trainers.map(async (trainer) => {
+          const resolved = await fetchImageBlobUrl(trainer.avatarUrl);
+          if (resolved) {
+            newImages[trainer.id] = resolved;
           }
-        }
-      }
+        })
+      );
       setTrainerImages(newImages);
     };
 

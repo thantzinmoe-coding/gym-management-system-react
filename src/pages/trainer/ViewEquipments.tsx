@@ -3,9 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Settings } from "lucide-react";
 import { toast } from "sonner";
 import { useEquipments, Equipment } from "@/context/EquipmentContext";
-import Cookies from "js-cookie";
 import { CardGridSkeleton } from '@/components/ui/loading';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl } from '@/lib/imageAuth';
 
 export default function ViewEquipments() {
     const { equipments } = useEquipments(); // Access equipments from the context
@@ -23,22 +22,16 @@ export default function ViewEquipments() {
 
     useEffect(() => {
         const loadImages = async () => {
-            const token = Cookies.get("token");
             const newImages: Record<string, string> = {};
 
-            for (const eq of equipments) {
-                if (eq.imageUrl) {
-                    try {
-                        const res = await fetch(eq.imageUrl, imageFetchInit(eq.imageUrl, token));
-                        if (res.ok) {
-                            const blob = await res.blob();
-                            newImages[eq.id] = URL.createObjectURL(blob);
-                        }
-                    } catch (err) {
-                        console.error("Failed to load image for", eq.name, err);
+            await Promise.all(
+                equipments.map(async (eq) => {
+                    const resolved = await fetchImageBlobUrl(eq.imageUrl);
+                    if (resolved) {
+                        newImages[eq.id] = resolved;
                     }
-                }
-            }
+                })
+            );
 
             setImages(newImages);
         };

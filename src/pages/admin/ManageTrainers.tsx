@@ -22,16 +22,14 @@ import {
   SelectItem
 } from '@/components/ui/select';
 import { Edit } from 'lucide-react';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { trainerService } from '@/services/trainerService';
-import Cookies from 'js-cookie';
 import { manageUserService } from '@/services/manageUserService';
 import { ListSkeleton } from '@/components/ui/loading';
 import { Skeleton } from '@/components/ui/skeleton';
-import { initials, displayName, matches } from '@/lib/text';
+import { displayName } from '@/lib/text';
 import { usePending } from '@/hooks/use-pending';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { SecureAvatar } from '@/components/ui/SecureAvatar';
 
 interface TrainerResponseDto {
   id: number;
@@ -78,43 +76,6 @@ export default function ManageTrainers() {
   useEffect(() => {
     fetchTrainers();
   }, [toast]);
-
-  useEffect(() => {
-    const fetchTrainerAvatars = async () => {
-      const token = Cookies.get('token');
-      if (!token || trainers.length === 0) return;
-
-      const newAvatars: Record<number, string> = {};
-
-      await Promise.all(
-        trainers.map(async (trainer) => {
-          // Only fetch if avatarUrl exists and is not already a blob URL
-          if (trainer.avatarUrl && !trainer.avatarUrl.startsWith('blob:')) {
-            try {
-              const response = await fetch(trainer.avatarUrl, imageFetchInit(trainer.avatarUrl, token));
-              if (response.ok) {
-                const blob = await response.blob();
-                newAvatars[trainer.id] = URL.createObjectURL(blob);
-              } else {
-                console.error(`Failed to fetch avatar for trainer ${trainer.id}: ${response.statusText}`);
-              }
-            } catch (err) {
-              console.error(`Error fetching avatar for trainer ${trainer.id}:`, err);
-            }
-          }
-        })
-      );
-
-      setTrainers((prev) =>
-        prev.map((trainer) => ({
-          ...trainer,
-          avatarUrl: newAvatars[trainer.id] || trainer.avatarUrl,
-        }))
-      );
-    };
-
-    fetchTrainerAvatars();
-  }, [trainers.length]); // ← depend on length instead of full array
 
 
 
@@ -231,10 +192,11 @@ export default function ManageTrainers() {
               <div key={trainer.id} className="flex flex-col gap-3 p-3 sm:p-4 bg-white rounded-lg shadow sm:flex-row sm:items-center sm:justify-between">
                 {/* Trainer Info */}
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <Avatar className="h-12 w-12 shrink-0">
-                    <AvatarImage src={trainer.avatarUrl || "/placeholder-avatar.jpg"} />
-                    <AvatarFallback className="text-lg">{initials(trainer.name)}</AvatarFallback>
-                  </Avatar>
+                  <SecureAvatar
+                    url={trainer.avatarUrl}
+                    name={displayName(trainer.name, 'Trainer')}
+                    className="h-12 w-12 shrink-0"
+                  />
                   <div className="min-w-0">
                     <p className="font-medium text-gray-900">{displayName(trainer.name, 'Profile not completed')}</p>
                     <div className="flex flex-col sm:flex-row sm:space-x-4 text-sm text-gray-500 mt-1 break-all">

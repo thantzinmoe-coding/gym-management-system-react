@@ -5,8 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Trash2, Edit3, Calendar, Wrench } from "lucide-react";
 import { useEquipments, Equipment } from "@/context/EquipmentContext";
 import { parseISO, format } from 'date-fns'; // Import date-fns
-import Cookies from "js-cookie";
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl, resolveImageUrl } from '@/lib/imageAuth';
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 
@@ -19,7 +18,7 @@ interface EquipmentCardProps {
 export const EquipmentCard = ({ equipment, onEdit }: EquipmentCardProps) => { // ADDED: onEdit to props
   const [imageError, setImageError] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [imageLoading, setImageLoading] = useState(!!equipment.imageUrl);
+  const [imageLoading, setImageLoading] = useState(!!resolveImageUrl(equipment.imageUrl));
   const [deleting, setDeleting] = useState(false);
   const { deleteEquipment, updateEquipment } = useEquipments();
 
@@ -39,28 +38,34 @@ export const EquipmentCard = ({ equipment, onEdit }: EquipmentCardProps) => { //
   };
 
   useEffect(() => {
+    let active = true;
     const loadImage = async () => {
-      if (equipment.imageUrl) {
-        setImageLoading(true);
-        try {
-          const token = Cookies.get("token");
-          const response = await fetch(equipment.imageUrl, imageFetchInit(equipment.imageUrl, token));
-          if (response.ok) {
-            const blob = await response.blob();
-            setImageUrl(URL.createObjectURL(blob));
-          } else {
-            setImageError(true);
-          }
-        } catch (err) {
-          console.error("Failed to load equipment image:", err);
-          setImageError(true);
-        } finally {
-          setImageLoading(false);
-        }
+      const safeUrl = resolveImageUrl(equipment.imageUrl);
+      if (!safeUrl) {
+        setImageUrl(null);
+        setImageError(false);
+        setImageLoading(false);
+        return;
       }
+      setImageLoading(true);
+      const resolved = await fetchImageBlobUrl(safeUrl);
+      if (!active) {
+        if (resolved) URL.revokeObjectURL(resolved);
+        return;
+      }
+      if (resolved) {
+        setImageUrl(resolved);
+        setImageError(false);
+      } else {
+        setImageError(true);
+      }
+      setImageLoading(false);
     };
 
     loadImage();
+    return () => {
+      active = false;
+    };
   }, [equipment.imageUrl]);
 
   const handleDelete = async (id: string) => {

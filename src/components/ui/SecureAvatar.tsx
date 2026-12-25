@@ -1,36 +1,30 @@
 import { useEffect, useState } from 'react';
-import Cookies from 'js-cookie';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl } from '@/lib/imageAuth';
 
 export function useSecureAvatar(url: string | null | undefined) {
   const [avatar, setAvatar] = useState<string>("");
 
   useEffect(() => {
-    if (!url) return;
-
     let isMounted = true;
-    const fetchAvatar = async () => {
-      try {
-        const token = Cookies.get('token');
-        const response = await fetch(url, imageFetchInit(url, token));
+    let objectUrl: string | null = null;
 
-        if (!response.ok) throw new Error("Failed to fetch avatar");
+    if (!url) {
+      setAvatar("");
+      return;
+    }
 
-        const blob = await response.blob();
-        if (isMounted) {
-          setAvatar(URL.createObjectURL(blob));
-        }
-      } catch {
-        if (isMounted) {
-          setAvatar("");
-        }
+    fetchImageBlobUrl(url).then((resolved) => {
+      if (!isMounted) {
+        if (resolved) URL.revokeObjectURL(resolved);
+        return;
       }
-    };
+      objectUrl = resolved;
+      setAvatar(resolved ?? "");
+    });
 
-    fetchAvatar();
-    
     return () => {
       isMounted = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [url]);
 
