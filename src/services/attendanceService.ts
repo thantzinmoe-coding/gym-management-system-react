@@ -196,7 +196,7 @@ const extractUsers = (response: PaginatedResponse<SuperAdminDashBoardResponse>) 
 const getAllUsers = async (role: 'trainer' | 'member' = 'trainer'): Promise<User[]> => {
     try {
         const response = await api.get<PaginatedResponse<SuperAdminDashBoardResponse>>(
-            `${superAdminUrl}/all-users`, { params: { role, status: 'active', page: 0, size: 1000 } });
+            `${superAdminUrl}/all-users`, { params: { role: role.toUpperCase(), status: 'ACTIVE', page: 0, size: 1000 } });
         return extractUsers(response.data);
     } catch (error) {
         console.error('Error fetching users:', error);
