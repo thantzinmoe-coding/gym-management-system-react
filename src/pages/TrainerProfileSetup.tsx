@@ -22,7 +22,7 @@ export default function TrainerProfileSetup() {
     if (!userId || !email) {
       toast({
         title: 'Error',
-        description: 'Invalid access. Please register or verify your email first.',
+        description: 'Invalid access. Please register first.',
         variant: 'destructive',
       });
       navigate('/login', { replace: true });
