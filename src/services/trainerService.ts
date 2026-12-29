@@ -95,10 +95,10 @@ export const trainerService = {
         }
     },
 
-    getTrainerApplications: async (role: string = "trainer", status: string = "pending", page: number = 0, size: number = 20) => {
+    getTrainerApplications: async (role: string = "TRAINER", status: string = "PENDING", page: number = 0, size: number = 20) => {
         try {
             const response = await api.get(
-                `${trainerUrl}/all-users?role=${role}&status=${status}&page=${page}&size=${size}`
+                `${trainerUrl}/all-users?role=${encodeURIComponent(role.toUpperCase())}&status=${encodeURIComponent(status.toUpperCase())}&page=${page}&size=${size}`
             );
             return response.data;
         } catch (error) {

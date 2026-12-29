@@ -27,11 +27,10 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useTrainers, type Trainer } from "@/context/TrainerContext";
 import { salaryService } from "@/services/salaryService";
-import Cookies from "js-cookie";
 import { ListSkeleton } from '@/components/ui/loading';
 import { initials, displayName, matches } from '@/lib/text';
 import { usePending } from '@/hooks/use-pending';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { fetchImageBlobUrl } from '@/lib/imageAuth';
 
 // A salary record as returned by the backend.
 interface SalaryRecord {
@@ -86,26 +85,16 @@ export default function PaySalary() {
 
   useEffect(() => {
     const fetchTrainerAvatars = async () => {
-      const token = Cookies.get('token');
-      if (!token || trainers.length === 0) return;
+      if (trainers.length === 0) return;
 
       const newAvatars: Record<number, string> = {};
 
       await Promise.all(
         trainers.map(async (trainer) => {
           if (trainer.avatarUrl && !avatarUrls[trainer.id]) {
-            try {
-              const response = await fetch(trainer.avatarUrl, imageFetchInit(trainer.avatarUrl, token));
-              if (response.ok) {
-                const blob = await response.blob();
-                newAvatars[trainer.id] = URL.createObjectURL(blob);
-              } else {
-                console.error(
-                  `Failed to fetch avatar for trainer ${trainer.id}: ${response.statusText}`
-                );
-              }
-            } catch (err) {
-              console.error(`Error fetching avatar for trainer ${trainer.id}:`, err);
+            const resolved = await fetchImageBlobUrl(trainer.avatarUrl);
+            if (resolved) {
+              newAvatars[trainer.id] = resolved;
             }
           }
         })

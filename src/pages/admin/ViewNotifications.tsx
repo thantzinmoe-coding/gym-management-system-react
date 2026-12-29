@@ -100,8 +100,16 @@ export default function ViewNotifications() {
 
   // Status badge
   const getStatusBadge = (status) => {
-    const colors = { pending: 'bg-yellow-500', INACTIVE: 'bg-yellow-400', ACTIVE: 'bg-green-400', approved: 'bg-green-500', rejected: 'bg-red-500' };
-    return <Badge className={colors[status]}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>;
+    const normalized = String(status || '').toUpperCase();
+    const colors = {
+      PENDING: 'bg-yellow-500 text-white',
+      INACTIVE: 'bg-yellow-400 text-black',
+      ACTIVE: 'bg-green-500 text-white',
+      APPROVED: 'bg-green-500 text-white',
+      REJECTED: 'bg-red-500 text-white',
+    };
+    const label = status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : 'Unknown';
+    return <Badge className={colors[normalized] || 'bg-gray-500 text-white'}>{label}</Badge>;
   };
 
 
@@ -118,7 +126,8 @@ export default function ViewNotifications() {
     }
   };
 
-  const handleApproveTrainer = (app) => {
+  const handleApproveTrainer = async (app) => {
+    await acceptTrainerApplication(app.id);
     addTrainer({
       name: app.name,
       email: app.email,
@@ -130,8 +139,6 @@ export default function ViewNotifications() {
       packages: [],
       status: 'Active',
     });
-
-    return acceptTrainerApplication(app.id);
   };
 
   const rejectTrainer = async (trainerId) => {
@@ -256,7 +263,7 @@ export default function ViewNotifications() {
                           {selectedTrainerApp && renderTrainerDetails(selectedTrainerApp)}
                         </DialogContent>
                       </Dialog>
-                      {app.status.toLowerCase() === 'pending' && (
+                      {String(app.status || '').toLowerCase() === 'pending' && (
                         <>
                           <Button size="sm" variant="default" className="bg-green-600 hover:bg-green-700" loading={pending.isPending(`ta-${app.id}`)} disabled={pending.isPending(`tr-${app.id}`)} onClick={() => pending.run(`ta-${app.id}`, () => handleApproveTrainer(app))}>
                             {!pending.isPending(`ta-${app.id}`) && <Check className="h-4 w-4" />}

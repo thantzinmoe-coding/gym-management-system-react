@@ -10,12 +10,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from '@/hooks/use-toast';
 import { Eye, Trash2, RefreshCw, Search, Filter, Weight } from 'lucide-react';
 import { manageUserService, BackendUser, MemberStatus, Status } from '@/services/manageUserService'; // Ensure MemberStatus and Status are imported
-import Cookies from 'js-cookie';
 import { TableSkeleton } from '@/components/ui/loading';
 import { Skeleton } from '@/components/ui/skeleton';
 import { initials, displayName, matches } from '@/lib/text';
 import { usePending } from '@/hooks/use-pending';
-import { imageFetchInit } from '@/lib/imageAuth';
+import { SecureAvatar } from '@/components/ui/SecureAvatar';
 
 // Type definition for rows displayed in the table, including booking status and derived user status
 type UserRow = {
@@ -37,64 +36,6 @@ type UserRow = {
   packageName: string; // From BackendUser.Package
   avatarUrl: string;
   isBooked: boolean; // Internal flag: true if the member has booked a package
-};
-
-
-function useSecureAvatar(url: string | null) {
-  const [avatar, setAvatar] = useState<string>("");
-
-  useEffect(() => {
-    if (!url) return;
-
-    const fetchAvatar = async () => {
-      try {
-        const token = Cookies.get('token');
-        const response = await fetch(url, imageFetchInit(url, token));
-
-        if (!response.ok) throw new Error("Failed to fetch avatar");
-
-        const blob = await response.blob();
-        setAvatar(URL.createObjectURL(blob));
-      } catch {
-        setAvatar(null);
-      }
-    };
-
-    fetchAvatar();
-  }, [url]);
-
-  return avatar;
-}
-
-const SecureAvatar = ({ url, name }: { url: string | null; name: string }) => {
-  const avatar = useSecureAvatar(url);
-
-
-  if (!url) {
-    // Show initials if no avatar or fetch failed
-    const initials = name
-      ? name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2) // limit to 2 letters
-      : "U";
-
-    return (
-      <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-600 font-medium border-2 border-gray-300">
-        {initials}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={avatar}
-      alt={name}
-      className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
-    />
-  );
 };
 
 
